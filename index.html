@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑말랑 영어 모험 (Jelly English)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Nanum Pen Script for Kids theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Gamja+Flower&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', 'Gamja Flower', 'Noto Sans KR', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .bouncy-hover {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .bouncy-hover:hover {
+            transform: scale(1.05);
+        }
+        .bouncy-hover:active {
+            transform: scale(0.95);
+        }
+        /* Custom scrollbar for scoreboard */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 overflow-x-hidden">
+
+    <!-- App Container -->
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border-4 border-yellow-300 flex flex-col overflow-hidden relative min-h-[620px]">
+        
+        <!-- Header / Status Bar -->
+        <header class="bg-gradient-to-r from-yellow-300 to-amber-400 p-4 flex justify-between items-center border-b-4 border-yellow-400">
+            <div class="flex items-center gap-2" id="header-logo-container">
+                <span class="text-3xl">🎈</span>
+                <h1 class="text-xl font-bold text-amber-900 tracking-wide">말랑말랑 영어 모험</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Teacher View Trigger -->
+                <button onclick="openTeacherAuthModal()" class="bg-white/80 hover:bg-white text-amber-900 font-bold px-3 py-1.5 rounded-full text-xs transition border border-amber-500/30 shadow-sm flex items-center gap-1">
+                    <i class="fa-solid fa-graduation-cap text-sm"></i> 선생님 화면
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Screen Space -->
+        <main class="flex-1 p-5 flex flex-col justify-between relative bg-yellow-50/30">
+
+            <!-- SCREEN 1: Welcome & Login -->
+            <div id="screen-login" class="flex-1 flex flex-col justify-between items-center gap-6 py-4">
+                <div class="text-center space-y-2">
+                    <span class="text-6xl animate-bounce inline-block">🦁</span>
+                    <h2 class="text-3xl font-extrabold text-amber-800 tracking-tight">모험가 등록하기</h2>
+                    <p class="text-sm text-gray-500 font-medium">영어로 가득 찬 세상을 구하러 갈 이름을 알려줘!</p>
+                </div>
+
+                <div class="w-full space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">내 이름 입력하기</label>
+                        <input type="text" id="student-name" placeholder="예) 김말랑, 3학년 2반 민수" 
+                               class="w-full px-4 py-3 border-3 border-amber-300 rounded-2xl text-lg font-bold text-center focus:ring-4 focus:ring-yellow-300 focus:outline-none transition-all placeholder:text-gray-300">
+                    </div>
+
+                    <!-- Avatar Selector -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">아바타 선택하기</label>
+                        <div class="grid grid-cols-4 gap-2" id="avatar-grid">
+                            <!-- Avatars will be dynamically created -->
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="submitLogin()" class="bouncy-hover w-full py-4 bg-gradient-to-r from-emerald-400 to-green-500 text-white font-black text-xl rounded-2xl shadow-lg border-b-4 border-green-600 hover:brightness-105 active:border-b-0">
+                    모험 시작하기! 🚀
+                </button>
+            </div>
+
+            <!-- SCREEN 2: Level Select -->
+            <div id="screen-level" class="hidden flex-1 flex flex-col justify-between gap-6 py-2">
+                <div class="text-center">
+                    <div class="inline-flex items-center gap-2 bg-amber-100 px-4 py-1 rounded-full border border-amber-200">
+                        <span id="player-avatar-badge" class="text-xl">🦊</span>
+                        <span id="player-name-badge" class="font-bold text-amber-900 text-sm"></span> 모험가
+                    </div>
+                    <h3 class="text-2xl font-black text-amber-800 mt-2">어디로 모험을 떠날까?</h3>
+                </div>
+
+                <!-- Level Cards Stack -->
+                <div class="space-y-4">
+                    <!-- Level 1 -->
+                    <button onclick="startQuiz(1)" class="bouncy-hover w-full p-4 bg-gradient-to-r from-green-100 to-emerald-50 rounded-2xl border-4 border-emerald-400 hover:border-emerald-500 text-left flex items-center justify-between shadow-md transition-all">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl bg-emerald-200 p-2.5 rounded-2xl">🌱</span>
+                            <div>
+                                <h4 class="text-lg font-black text-emerald-900">1단계: 초록 숲</h4>
+                                <p class="text-xs text-emerald-700">기초 단어 (동물, 색깔, 기본 사물)</p>
+                            </div>
+                        </div>
+                        <span class="text-emerald-500 font-bold"><i class="fa-solid fa-circle-play text-2xl"></i></span>
+                    </button>
+
+                    <!-- Level 2 -->
+                    <button onclick="startQuiz(2)" class="bouncy-hover w-full p-4 bg-gradient-to-r from-sky-100 to-blue-50 rounded-2xl border-4 border-sky-400 hover:border-sky-500 text-left flex items-center justify-between shadow-md transition-all">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl bg-sky-200 p-2.5 rounded-2xl">🐳</span>
+                            <div>
+                                <h4 class="text-lg font-black text-sky-900">2단계: 오렌지 바다</h4>
+                                <p class="text-xs text-sky-700">필수 단어 (움직임, 상태, 일상 생활)</p>
+                            </div>
+                        </div>
+                        <span class="text-sky-500 font-bold"><i class="fa-solid fa-circle-play text-2xl"></i></span>
+                    </button>
+
+                    <!-- Level 3 -->
+                    <button onclick="startQuiz(3)" class="bouncy-hover w-full p-4 bg-gradient-to-r from-purple-100 to-fuchsia-50 rounded-2xl border-4 border-purple-400 hover:border-purple-500 text-left flex items-center justify-between shadow-md transition-all">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl bg-purple-200 p-2.5 rounded-2xl">👾</span>
+                            <div>
+                                <h4 class="text-lg font-black text-purple-900">3단계: 보랏빛 우주</h4>
+                                <p class="text-xs text-purple-700">도전 단어 (조금 더 길고 깊이 있는 뜻)</p>
+                            </div>
+                        </div>
+                        <span class="text-purple-500 font-bold"><i class="fa-solid fa-circle-play text-2xl"></i></span>
+                    </button>
+                </div>
+
+                <button onclick="goBackToLogin()" class="w-full py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-xl text-sm transition">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> 캐릭터 다시 만들기
+                </button>
+            </div>
+
+            <!-- SCREEN 3: Quiz Screen -->
+            <div id="screen-quiz" class="hidden flex-1 flex flex-col justify-between gap-4">
+                <!-- Quiz Header Progress -->
+                <div class="flex justify-between items-center text-sm font-bold text-gray-600">
+                    <div class="flex items-center gap-1.5 bg-yellow-100 px-3 py-1 rounded-full text-yellow-800">
+                        <span class="text-base">🔥</span> 점수: <span id="quiz-score">0</span>점
+                    </div>
+                    <div class="text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+                        문제: <span id="current-question-num">1</span> / <span id="total-questions-num">5</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Container -->
+                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden border">
+                    <div id="quiz-progress" class="bg-gradient-to-r from-yellow-400 to-amber-500 h-3 rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <!-- Main Word Card -->
+                <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-md p-6 flex flex-col items-center justify-center gap-4 relative min-h-[160px]">
+                    <span id="word-emoji" class="text-5xl">🍎</span>
+                    <h4 id="word-english" class="text-4xl font-black text-amber-900 tracking-wider">APPLE</h4>
+                    
+                    <!-- Sound Speaker Button -->
+                    <button onclick="speakWord()" class="bouncy-hover w-12 h-12 bg-amber-400 text-white rounded-full flex items-center justify-center shadow hover:bg-amber-500 focus:outline-none transition">
+                        <i class="fa-solid fa-volume-high text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Multiple Choice Grid -->
+                <div class="grid grid-cols-2 gap-3" id="options-grid">
+                    <!-- Dynamic Answer Buttons will go here -->
+                </div>
+
+                <!-- Visual Toast Feedback -->
+                <div id="quiz-toast" class="opacity-0 transition-opacity duration-300 absolute inset-x-0 bottom-4 text-center pointer-events-none">
+                    <span id="toast-text" class="px-6 py-2 rounded-full text-white font-black text-lg shadow-lg"></span>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: Quiz Result Screen -->
+            <div id="screen-result" class="hidden flex-1 flex flex-col justify-between items-center text-center py-4">
+                <div class="space-y-2">
+                    <span class="text-6xl animate-bounce inline-block">🎉</span>
+                    <h3 class="text-3xl font-black text-amber-800">모험 성공!</h3>
+                    <p class="text-sm font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full inline-block">배운 단어를 마스터했어요!</p>
+                </div>
+
+                <!-- Star Rating System -->
+                <div class="py-2 flex justify-center gap-2" id="star-container">
+                    <!-- Stars created dynamically -->
+                </div>
+
+                <!-- Final Score Card -->
+                <div class="bg-amber-50 border-3 border-amber-200 rounded-2xl p-5 w-full space-y-2">
+                    <p class="text-gray-500 font-bold text-sm">최종 모험 평가</p>
+                    <div class="text-4xl font-black text-amber-900"><span id="final-score">0</span>점</div>
+                    <p class="text-sm font-bold text-amber-700" id="result-comment">참 잘했어요! 다음 모험도 도전해볼까요?</p>
+                </div>
+
+                <div class="w-full space-y-3">
+                    <button onclick="goLevelSelect()" class="bouncy-hover w-full py-4 bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 font-black text-lg rounded-2xl shadow border-b-4 border-amber-600 hover:brightness-105">
+                        다른 레벨 도전하기 🏞️
+                    </button>
+                    <button onclick="logoutPlayer()" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold rounded-xl text-xs transition">
+                        처음으로 돌아가기
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: Teacher Panel -->
+            <div id="screen-teacher" class="hidden flex-1 flex flex-col justify-between gap-4">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <div class="flex items-center gap-2 text-indigo-900">
+                        <i class="fa-solid fa-chalkboard-user text-xl"></i>
+                        <h3 class="text-xl font-black">실시간 학습 현황</h3>
+                    </div>
+                    <button onclick="exitTeacherPanel()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full text-xs font-bold transition">
+                        학생 화면으로
+                    </button>
+                </div>
+
+                <!-- Filter & Controls -->
+                <div class="flex justify-between items-center gap-2">
+                    <p class="text-xs text-gray-500">학생들의 퀴즈 결과가 실시간으로 기록됩니다.</p>
+                    <button onclick="clearAllScores()" class="text-xs text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-1 rounded-md font-bold transition flex items-center gap-1">
+                        <i class="fa-regular fa-trash-can"></i> 전체 기록 삭제
+                    </button>
+                </div>
+
+                <!-- Live Scoreboard -->
+                <div class="flex-1 bg-white border rounded-2xl overflow-hidden shadow-inner min-h-[300px] flex flex-col">
+                    <div class="bg-indigo-50 px-4 py-2 border-b grid grid-cols-12 gap-1 text-xs font-bold text-indigo-900">
+                        <span class="col-span-1">No</span>
+                        <span class="col-span-5">이름 (아바타)</span>
+                        <span class="col-span-3">레벨</span>
+                        <span class="col-span-3 text-right">최고 점수</span>
+                    </div>
+                    <div id="scoreboard-rows" class="flex-1 overflow-y-auto divide-y text-sm">
+                        <!-- Scoreboard rows injected dynamically -->
+                        <div class="text-center py-10 text-gray-400 font-bold text-xs">
+                            <i class="fa-solid fa-hourglass-start animate-spin text-xl block mb-2 text-gray-300"></i>
+                            데이터를 동기화 중입니다...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Alert notification placeholder inside modal/dashboard -->
+                <div class="text-center bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100">
+                    <span class="text-xs text-indigo-700 font-bold">💡 실시간 현황판은 다른 패드나 교실 메인 TV 화면에서도 열 수 있습니다!</span>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Dialog / Modal Overlay (Instead of browser alerts) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl border-4 border-yellow-300 max-w-sm w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeCustomModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-circle-xmark text-2xl"></i>
+            </button>
+            <div class="text-center space-y-2">
+                <span id="modal-emoji" class="text-5xl block animate-bounce">📢</span>
+                <h4 id="modal-title" class="text-xl font-black text-amber-900">알림</h4>
+                <p id="modal-desc" class="text-gray-600 text-sm font-semibold whitespace-pre-line"></p>
+            </div>
+            <button onclick="closeCustomModal()" class="bouncy-hover w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 font-black rounded-xl border-b-4 border-amber-600 active:border-b-0 shadow">
+                확인 완료!
+            </button>
+        </div>
+    </div>
+
+    <!-- Teacher Access password prompt modal -->
+    <div id="teacher-auth-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl border-4 border-indigo-400 max-w-sm w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeTeacherAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-circle-xmark text-2xl"></i>
+            </button>
+            <div class="text-center space-y-2">
+                <span class="text-5xl block">🔑</span>
+                <h4 class="text-xl font-black text-indigo-950">선생님 확인</h4>
+                <p class="text-gray-500 text-xs">안전한 진입을 위해 비밀번호를 입력해 주세요.</p>
+                <p class="text-amber-600 text-[10px] font-bold">(기본 암호: 1234)</p>
+            </div>
+            <div>
+                <input type="password" id="teacher-password" placeholder="비밀번호 입력" 
+                       class="w-full px-4 py-3 border-2 border-indigo-300 rounded-xl text-center font-bold text-lg tracking-wider focus:outline-none focus:ring-4 focus:ring-indigo-200">
+            </div>
+            <button onclick="submitTeacherAuth()" class="w-full py-3 bg-indigo-600 text-white font-black rounded-xl hover:bg-indigo-700 transition shadow">
+                승인 및 입장 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer Credit -->
+    <footer class="mt-4 text-center text-xs font-bold text-emerald-800/80 space-y-1">
+        <div>💡 말랑말랑 영어 모험 © 2026 초등 교실 전용 미니앱</div>
+    </footer>
+
+    <!-- Firebase SDK Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, query, addDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration (Global setup provided by ecosystem or fallback)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                // Mock configuration placeholder to avoid break down when offline or standalone outside environment
+                apiKey: "mock-api-key",
+                authDomain: "mock-project.firebaseapp.com",
+                projectId: "mock-project",
+                storageBucket: "mock-project.appspot.com",
+                messagingSenderId: "12345678",
+                appId: "1:12345678:web:abcdef"
+            };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'jelly-english-adventure';
+        
+        let app, db, auth;
+        let authReady = false;
+        let scoresUnsubscribe = null;
+
+        // Initialize Firebase
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        } catch (e) {
+            console.error("Firebase 초기화 에러 (로컬 임시 디바이스 환경일 수 있습니다):", e);
+        }
+
+        // Authenticate anonymously or with custom token before performing reads/writes
+        async function authenticateUser() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                authReady = true;
+                // Once authenticated, register real-time scoreboard listening
+                setupScoreboardListener();
+            } catch (error) {
+                console.error("Firebase Auth 인증 실패:", error);
+                // Fail-safe fallbacks (even if database is offline, app must be fully playable in-memory!)
+                authReady = false;
+            }
+        }
+
+        // Use RULE 1 - Strict Paths: /artifacts/{appId}/public/data/{collectionName}
+        const getScoreCollection = () => {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'scores');
+        };
+
+        // Real-time listener for the scoreboard (Teacher View)
+        function setupScoreboardListener() {
+            if (!authReady) return;
+            try {
+                const coll = getScoreCollection();
+                // Subscribing to scores changes
+                scoresUnsubscribe = onSnapshot(coll, (snapshot) => {
+                    const studentDataList = [];
+                    snapshot.forEach((doc) => {
+                        studentDataList.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    // Sort descending by level then by high score in JS memory (RULE 2: No Complex Queries on DB)
+                    studentDataList.sort((a, b) => {
+                        if (b.level !== a.level) {
+                            return b.level - a.level;
+                        }
+                        return b.score - a.score;
+                    });
+
+                    renderScoreboard(studentDataList);
+                }, (error) => {
+                    console.error("데이터 동기화 에러 (Snapshot error):", error);
+                    // Standard fail-safe fallback
+                    const mockData = getMockStoredScores();
+                    renderScoreboard(mockData);
+                });
+            } catch (e) {
+                console.error("실시간 수신기 연결 실패:", e);
+            }
+        }
+
+        // Write score record to database
+        async function recordScoreToDB(studentName, avatar, level, score) {
+            const timestamp = new Date().toISOString();
+            const payload = {
+                name: studentName,
+                avatar: avatar,
+                level: level,
+                score: score,
+                timestamp: timestamp
+            };
+
+            // Save in localStorage as local fallback
+            saveLocalScore(payload);
+
+            if (!authReady) {
+                console.warn("데이터베이스 오프라인 또는 비인증 상태. 기기 로컬에 저장합니다.");
+                return;
+            }
+
+            try {
+                // To keep database clean, use studentName_level as unique identifier per test
+                const docId = `${studentName}_level${level}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
+                const scoreDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scores', docId);
+                
+                // Get existing score if any
+                const existing = await getDoc(scoreDocRef);
+                if (existing.exists()) {
+                    // Update only if higher score
+                    if (existing.data().score < score) {
+                        await setDoc(scoreDocRef, payload, { merge: true });
+                    }
+                } else {
+                    await setDoc(scoreDocRef, payload);
+                }
+            } catch (err) {
+                console.error("데이터 저장 실패:", err);
+            }
+        }
+
+        // Clear all scores from DB (Only accessible by teacher)
+        async function clearAllScoresFromDB() {
+            localStorage.removeItem('jelly_local_scores');
+            if (!authReady) {
+                renderScoreboard([]);
+                return true;
+            }
+
+            try {
+                const q = getScoreCollection();
+                const snapshot = await getDocs(q);
+                // Use a batch to delete all documents
+                const batch = writeBatch(db);
+                snapshot.forEach((doc) => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit();
+                return true;
+            } catch (err) {
+                console.error("기록 일괄 삭제 실패:", err);
+                return false;
+            }
+        }
+
+        // Local fallbacks in case of Firebase disconnection or isolated testing
+        function saveLocalScore(payload) {
+            let list = getMockStoredScores();
+            // Check if matches existing name & level
+            const index = list.findIndex(item => item.name === payload.name && item.level === payload.level);
+            if (index !== -1) {
+                if (list[index].score < payload.score) {
+                    list[index] = payload;
+                }
+            } else {
+                list.push(payload);
+            }
+            localStorage.setItem('jelly_local_scores', JSON.stringify(list));
+        }
+
+        function getMockStoredScores() {
+            const local = localStorage.getItem('jelly_local_scores');
+            return local ? JSON.parse(local) : [];
+        }
+
+        // Export APIs globally so vanilla JS core code can use it
+        window.recordScoreToDB = recordScoreToDB;
+        window.clearAllScoresFromDB = clearAllScoresFromDB;
+        window.getMockStoredScores = getMockStoredScores;
+
+        // Perform login on auth load
+        window.onload = function() {
+            authenticateUser();
+        };
+    </script>
+
+    <!-- CORE SYSTEM JS -->
+    <script>
+        // Word DB
+        const WORDS_DATABASE = {
+            1: [
+                { word: 'apple', emoji: '🍎', meaning: '사과', options: ['사과', '바나나', '포도', '딸기'] },
+                { word: 'dog', emoji: '🐶', meaning: '개/강아지', options: ['고양이', '사자', '개/강아지', '원숭이'] },
+                { word: 'color', emoji: '🎨', meaning: '색깔', options: ['색깔', '그림', '노래', '놀이터'] },
+                { word: 'happy', emoji: '😊', meaning: '행복한', options: ['슬픈', '행복한', '화난', '졸린'] },
+                { word: 'water', emoji: '💧', meaning: '물', options: ['우유', '물', '주스', '차(Tea)'] },
+                { word: 'book', emoji: '📖', meaning: '책', options: ['공책', '연필', '지우개', '책'] },
+                { word: 'cat', emoji: '🐱', meaning: '고양이', options: ['토끼', '호랑이', '곰', '고양이'] },
+                { word: 'sun', emoji: '☀️', meaning: '태양', options: ['달', '태양', '별', '구름'] },
+                { word: 'school', emoji: '🏫', meaning: '학교', options: ['도서관', '공원', '학교', '병원'] },
+                { word: 'milk', emoji: '🥛', meaning: '우유', options: ['우유', '물', '콜라', '커피'] }
+            ],
+            2: [
+                { word: 'friend', emoji: '🧑‍🤝‍🧑', meaning: '친구', options: ['가족', '선생님', '친구', '이웃'] },
+                { word: 'run', emoji: '🏃', meaning: '달리다', options: ['걷다', '달리다', '점프하다', '눕다'] },
+                { word: 'jump', emoji: '🦘', meaning: '점프하다', options: ['기어가다', '춤추다', '노래하다', '점프하다'] },
+                { word: 'banana', emoji: '🍌', meaning: '바나나', options: ['바나나', '멜론', '복숭아', '수박'] },
+                { word: 'family', emoji: '🏠', meaning: '가족', options: ['가족', '경찰관', '우체부', '군인'] },
+                { word: 'teach', emoji: '👩‍🏫', meaning: '가르치다', options: ['배우다', '가르치다', '만들다', '청소하다'] },
+                { word: 'library', emoji: '🏛️', meaning: '도서관', options: ['수영장', '영화관', '도서관', '소방서'] },
+                { word: 'pencil', emoji: '✏️', meaning: '연필', options: ['가위', '연필', '자', '풀'] },
+                { word: 'yellow', emoji: '💛', meaning: '노란색', options: ['빨간색', '노란색', '파란색', '초록색'] },
+                { word: 'summer', emoji: '☀️', meaning: '여름', options: ['봄', '여름', '가을', '겨울'] }
+            ],
+            3: [
+                { word: 'dictionary', emoji: '📕', meaning: '사전', options: ['신문', '잡지', '소설책', '사전'] },
+                { word: 'beautiful', emoji: '✨', meaning: '아름다운', options: ['슬픈', '아름다운', '재미있는', '어두운'] },
+                { word: 'tomorrow', emoji: '📅', meaning: '내일', options: ['오늘', '어제', '내일', '모레'] },
+                { word: 'science', emoji: '🔬', meaning: '과학', options: ['수학', '사회', '미술', '과학'] },
+                { word: 'space', emoji: '🚀', meaning: '우주/공간', options: ['지구', '바다', '우주/공간', '도시'] },
+                { word: 'nature', emoji: '🌲', meaning: '자연', options: ['도시', '건물', '인공', '자연'] },
+                { word: 'memory', emoji: '🧠', meaning: '기억', options: ['상상', '기억', '지능', '감정'] },
+                { word: 'present', emoji: '🎁', meaning: '선물/현재', options: ['과거', '선물/현재', '미래', '쇼핑'] },
+                { word: 'travel', emoji: '✈️', meaning: '여행하다', options: ['이사하다', '방문하다', '돌아오다', '여행하다'] },
+                { word: 'dynamic', emoji: '⚡', meaning: '역동적인', options: ['정적인', '역동적인', '심심한', '복잡한'] }
+            ]
+        };
+
+        const AVATARS = ['🦁', '🦊', '🐱', '🐼', '🐰', '🐯', '🐸', '🐨'];
+
+        // App States
+        let currentPlayer = {
+            name: '',
+            avatar: '🦁'
+        };
+
+        let currentQuizState = {
+            level: 1,
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            answered: false
+        };
+
+        // Bootstrapping the application
+        document.addEventListener('DOMContentLoaded', () => {
+            initAvatarGrid();
+            // Try to load any previously saved active adventurer
+            const cachedName = localStorage.getItem('jelly_last_player_name');
+            const cachedAvatar = localStorage.getItem('jelly_last_player_avatar');
+            if (cachedName && cachedAvatar) {
+                document.getElementById('student-name').value = cachedName;
+                currentPlayer.avatar = cachedAvatar;
+            }
+        });
+
+        // Load cute avatars grid
+        function initAvatarGrid() {
+            const grid = document.getElementById('avatar-grid');
+            grid.innerHTML = '';
+            AVATARS.forEach((av, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `avatar-btn text-3xl p-2 rounded-xl border-3 transition-all bouncy-hover ${i === 0 ? 'border-amber-400 bg-amber-100' : 'border-gray-200 hover:bg-gray-50'}`;
+                btn.innerHTML = av;
+                btn.onclick = () => selectAvatar(btn, av);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Selection style update for Avatar buttons
+        function selectAvatar(element, avatar) {
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                btn.classList.remove('border-amber-400', 'bg-amber-100');
+                btn.classList.add('border-gray-200');
+            });
+            element.classList.remove('border-gray-200');
+            element.classList.add('border-amber-400', 'bg-amber-100');
+            currentPlayer.avatar = avatar;
+        }
+
+        // Action when Player logs in
+        function submitLogin() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                openCustomModal('🦁', '이름을 적어주세요!', '모험을 떠나기 전, 멋진 이름을 알려주세요!');
+                return;
+            }
+
+            currentPlayer.name = nameInput;
+            localStorage.setItem('jelly_last_player_name', nameInput);
+            localStorage.setItem('jelly_last_player_avatar', currentPlayer.avatar);
+
+            // Update badge headers
+            document.getElementById('player-name-badge').innerText = currentPlayer.name;
+            document.getElementById('player-avatar-badge').innerText = currentPlayer.avatar;
+
+            // Switch Screen
+            switchScreen('screen-level');
+        }
+
+        // Screen controller helper
+        function switchScreen(screenId) {
+            const screens = ['screen-login', 'screen-level', 'screen-quiz', 'screen-result', 'screen-teacher'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    // Add micro-animation
+                    el.classList.add('animate-fade-in');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // Reset player & go back to login screen
+        function goBackToLogin() {
+            switchScreen('screen-login');
+        }
+
+        function goLevelSelect() {
+            switchScreen('screen-level');
+        }
+
+        function logoutPlayer() {
+            document.getElementById('student-name').value = '';
+            switchScreen('screen-login');
+        }
+
+        // Start playing quiz for selected level
+        function startQuiz(level) {
+            // Pick a randomized set of 5 questions out of the 10 available for this level
+            const originalPool = [...WORDS_DATABASE[level]];
+            const shuffled = originalPool.sort(() => 0.5 - Math.random());
+            const selectedQuestions = shuffled.slice(0, 5); // 5 Questions per game session
+
+            currentQuizState = {
+                level: level,
+                questions: selectedQuestions,
+                currentIndex: 0,
+                score: 0,
+                answered: false
+            };
+
+            // Update DOM headers
+            document.getElementById('total-questions-num').innerText = selectedQuestions.length;
+            document.getElementById('quiz-score').innerText = '0';
+
+            switchScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        // Build & Render current question in Arena
+        function loadQuestion() {
+            currentQuizState.answered = false;
+            const step = currentQuizState.currentIndex;
+            const total = currentQuizState.questions.length;
+            const item = currentQuizState.questions[step];
+
+            // Progress bar
+            const percent = ((step + 1) / total) * 100;
+            document.getElementById('quiz-progress').style.width = `${percent}%`;
+            document.getElementById('current-question-num').innerText = step + 1;
+
+            // Load Card details
+            document.getElementById('word-emoji').innerText = item.emoji;
+            document.getElementById('word-english').innerText = item.word.toUpperCase();
+
+            // Prepare choices
+            const optionsContainer = document.getElementById('options-grid');
+            optionsContainer.innerHTML = '';
+
+            // Shuffle choice options
+            const shuffledOptions = [...item.options].sort(() => 0.5 - Math.random());
+
+            shuffledOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "bouncy-hover w-full py-4 px-3 bg-white hover:bg-yellow-50 text-gray-800 font-extrabold text-base rounded-2xl border-3 border-gray-200 hover:border-amber-400 shadow-sm transition-all focus:outline-none flex items-center justify-center text-center";
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(btn, opt, item.meaning);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Auto pronounce the word at start for auditory learning
+            setTimeout(() => {
+                speakWord();
+            }, 300);
+        }
+
+        // Use standard Web Speech API (TTS) to pronounce the English word
+        function speakWord() {
+            const currentItem = currentQuizState.questions[currentQuizState.currentIndex];
+            if (!currentItem) return;
+
+            const synth = window.speechSynthesis;
+            if (!synth) {
+                console.warn('Speech synthesis is not supported in this browser.');
+                return;
+            }
+
+            // Cancel speaking if something is currently talking to prevent overlap
+            synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(currentItem.word);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8; // Friendly, slightly slower pace for elementary kids
+            synth.speak(utterance);
+        }
+
+        // Evaluate the answer choice selected by the kid
+        function selectAnswer(buttonElement, chosenVal, correctVal) {
+            if (currentQuizState.answered) return; // Prevent multiple taps
+            currentQuizState.answered = true;
+
+            const isCorrect = (chosenVal === correctVal);
+            
+            // Apply visual feedback classes
+            const options = document.getElementById('options-grid').children;
+            for (let i = 0; i < options.length; i++) {
+                const optBtn = options[i];
+                if (optBtn.innerText === correctVal) {
+                    optBtn.classList.remove('border-gray-200', 'bg-white');
+                    optBtn.classList.add('bg-green-100', 'border-green-500', 'text-green-950');
+                } else if (optBtn === buttonElement && !isCorrect) {
+                    optBtn.classList.remove('border-gray-200', 'bg-white');
+                    optBtn.classList.add('bg-red-100', 'border-red-500', 'text-red-950');
+                }
+            }
+
+            // Update scores & trigger audio/sound synthetic feedback
+            if (isCorrect) {
+                currentQuizState.score += 20; // 5 questions * 20 pts = 100 max pts
+                document.getElementById('quiz-score').innerText = currentQuizState.score;
+                showToast('🎉 정답이에요! 참 잘했어요!', 'bg-green-500');
+                playSuccessSound();
+            } else {
+                showToast(`😢 괜찮아요! 정답은 [${correctVal}] 이에요`, 'bg-amber-500');
+                playErrorSound();
+            }
+
+            // Pause for 2 seconds to let kids visualize results, then continue
+            setTimeout(() => {
+                const nextIdx = currentQuizState.currentIndex + 1;
+                if (nextIdx < currentQuizState.questions.length) {
+                    currentQuizState.currentIndex = nextIdx;
+                    loadQuestion();
+                } else {
+                    finishQuizGame();
+                }
+            }, 2200);
+        }
+
+        // Mini Sound Synthesizer (Zero asset dependency fallback)
+        function playSuccessSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                
+                // Friendly high-low bouncy chime
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        function playErrorSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'triangle';
+                
+                // Muted fail buzz
+                osc.frequency.setValueAtTime(220, ctx.currentTime); // A3
+                osc.frequency.setValueAtTime(147, ctx.currentTime + 0.1); // D3
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        // Show quick toast on choice
+        function showToast(text, bgClass) {
+            const toast = document.getElementById('quiz-toast');
+            const txt = document.getElementById('toast-text');
+            
+            txt.className = `px-6 py-2.5 rounded-full text-white font-black text-sm md:text-base shadow-lg ${bgClass}`;
+            txt.innerText = text;
+
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // Finalize state & save data
+        function finishQuizGame() {
+            const finalScore = currentQuizState.score;
+            document.getElementById('final-score').innerText = finalScore;
+
+            // Stars decoration logic
+            const starContainer = document.getElementById('star-container');
+            starContainer.innerHTML = '';
+            
+            // Determine stars
+            let numStars = 1;
+            if (finalScore >= 100) numStars = 3;
+            else if (finalScore >= 60) numStars = 2;
+
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('i');
+                if (i < numStars) {
+                    star.className = "fa-solid fa-star text-4xl text-yellow-400 animate-pulse";
+                } else {
+                    star.className = "fa-regular fa-star text-4xl text-gray-300";
+                }
+                starContainer.appendChild(star);
+            }
+
+            // Cute comment
+            let comment = "참 잘했어요! 다음 모험도 정복해볼까요? 😉";
+            if (finalScore === 100) {
+                comment = "대단해요! 완벽한 마스터입니다! 🏆🌟";
+                triggerConfetti();
+            } else if (finalScore === 0) {
+                comment = "아쉬워요! 다시 차근차근 모험해 볼까요? 💪";
+            }
+            document.getElementById('result-comment').innerText = comment;
+
+            // RECORD & SYNC TO FIRESTORE CLOUD DATABASE
+            if (window.recordScoreToDB) {
+                window.recordScoreToDB(
+                    currentPlayer.name,
+                    currentPlayer.avatar,
+                    currentQuizState.level,
+                    finalScore
+                );
+            }
+
+            switchScreen('screen-result');
+        }
+
+        // Pure CSS/JS Confetti Effect
+        function triggerConfetti() {
+            const main = document.querySelector('main');
+            for (let i = 0; i < 30; i++) {
+                const conf = document.createElement('div');
+                const size = Math.random() * 8 + 6;
+                const colors = ['#facc15', '#4ade80', '#60a5fa', '#f472b6', '#c084fc'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                conf.style.width = `${size}px`;
+                conf.style.height = `${size}px`;
+                conf.style.backgroundColor = randomColor;
+                conf.style.position = 'absolute';
+                conf.style.borderRadius = '50%';
+                conf.style.left = `${Math.random() * 80 + 10}%`;
+                conf.style.top = `${Math.random() * 30 + 10}%`;
+                conf.style.opacity = '0.8';
+                conf.style.pointerEvents = 'none';
+                conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                // Simple float down animation
+                conf.animate([
+                    { transform: 'translateY(0px) rotate(0deg)', opacity: 0.8 },
+                    { transform: `translateY(${Math.random() * 150 + 150}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 1500 + 1000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)',
+                    fill: 'forwards'
+                });
+
+                main.appendChild(conf);
+                setTimeout(() => conf.remove(), 2500);
+            }
+        }
+
+        // Teacher Access
+        function openTeacherAuthModal() {
+            document.getElementById('teacher-auth-modal').classList.remove('hidden');
+            document.getElementById('teacher-password').focus();
+        }
+
+        function closeTeacherAuthModal() {
+            document.getElementById('teacher-auth-modal').classList.add('hidden');
+            document.getElementById('teacher-password').value = '';
+        }
+
+        function submitTeacherAuth() {
+            const pass = document.getElementById('teacher-password').value;
+            if (pass === '1234' || pass === 'teacher') {
+                closeTeacherAuthModal();
+                switchScreen('screen-teacher');
+            } else {
+                // Notice fallback (instead of alert)
+                openCustomModal('🔒', '비밀번호 실패!', '비밀번호가 올바르지 않습니다. 다시 입력해 주세요.');
+            }
+        }
+
+        function exitTeacherPanel() {
+            if (currentPlayer.name) {
+                switchScreen('screen-level');
+            } else {
+                switchScreen('screen-login');
+            }
+        }
+
+        // Render Scoreboard rows
+        function renderScoreboard(records) {
+            const container = document.getElementById('scoreboard-rows');
+            container.innerHTML = '';
+
+            if (!records || records.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-400 font-bold text-xs space-y-1">
+                        <p class="text-xl">🏜️</p>
+                        <p>아직 등록된 모험가 기록이 없습니다.</p>
+                        <p class="text-[10px] text-gray-300">퀴즈 완료 시 자동으로 저장됩니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            records.forEach((row, i) => {
+                const tr = document.createElement('div');
+                tr.className = "px-4 py-2.5 grid grid-cols-12 gap-1 items-center hover:bg-indigo-50/40 transition-colors";
+                
+                // Color highlight for top rankers
+                let rankStyle = "text-gray-500 font-bold";
+                if (i === 0) rankStyle = "text-yellow-600 font-black";
+                else if (i === 1) rankStyle = "text-slate-400 font-black";
+                else if (i === 2) rankStyle = "text-amber-600 font-black";
+
+                tr.innerHTML = `
+                    <span class="col-span-1 ${rankStyle}">${i + 1}</span>
+                    <span class="col-span-5 font-bold text-gray-800 truncate flex items-center gap-1.5">
+                        <span class="text-base">${row.avatar || '🐱'}</span>
+                        <span class="truncate">${escapeHTML(row.name)}</span>
+                    </span>
+                    <span class="col-span-3 text-xs">
+                        <span class="px-2 py-0.5 rounded-full ${getLevelTheme(row.level)} font-bold">
+                            ${row.level}단계
+                        </span>
+                    </span>
+                    <span class="col-span-3 text-right font-black text-indigo-900">${row.score}점</span>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // Get nice badge theme depending on level number
+        function getLevelTheme(level) {
+            switch(parseInt(level)) {
+                case 1: return "bg-green-100 text-green-800";
+                case 2: return "bg-sky-100 text-sky-800";
+                case 3: return "bg-purple-100 text-purple-800";
+                default: return "bg-gray-100 text-gray-800";
+            }
+        }
+
+        // Safety HTML escaper
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Erase scoreboard action
+        async function clearAllScores() {
+            const decision = confirm("⚠️ 모든 학생들의 실시간 모험 기록을 전부 지울까요?\n(원격 데이터베이스에서도 즉시 삭제됩니다.)");
+            if (!decision) return;
+
+            if (window.clearAllScoresFromDB) {
+                const done = await window.clearAllScoresFromDB();
+                if (done) {
+                    openCustomModal('🧹', '청소 완료!', '모든 영어 모험가의 기록이 안전하게 제거되었습니다.');
+                }
+            }
+        }
+
+        // Global Modal triggers
+        function openCustomModal(emoji, title, desc) {
+            document.getElementById('modal-emoji').innerText = emoji;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
